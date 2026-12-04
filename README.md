@@ -32,4 +32,4 @@ module, on the ticket application from Full-Stack-Day-15 (commit `2b281b5`, copi
     cd 01-Code/frontend && npm run e2e                     # Playwright, HTML report in playwright-report/
     cd 01-Code/frontend && ./e2e-stability.sh <out-dir> 3  # three consecutive runs
 
-Document: added after review.
+Document (private Google Doc): https://docs.google.com/document/d/1eN9h0H8rAAZP1q-Dl1Md-ZF1G0R5hRkX0zXBsLaS7g8/edit – its file links point to branch `001-automated-testing-refactoring`.

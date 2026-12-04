@@ -7,7 +7,7 @@
 | Mocked LLM, deterministic tests | done (`test_llm_mocking.py`, network guard) |
 | Triage refactor with AI, behaviour identical | done: 4 accepted OpenCode proposals, golden tests unchanged |
 | Refactor PR with description | done – PR open, not merged (needs learner approval) |
-| First-person documentation (Google Doc) | done – learner to read and confirm |
+| First-person documentation (Google Doc, 27 pages, 10 figures, 47 links checked) | done – learner to read and confirm |
 | QA pairing (A149) | **pending** – needs a real QA-track partner |
 | Videos A146–A148 | learner |
 | Knowledge check A151 (>= 80%) | learner (notes in this folder, local only) |
