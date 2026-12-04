@@ -130,6 +130,28 @@ class TriageService:
             clock,
         )
 
+    @staticmethod
+    def _initial_result(
+        request_id: str, masked: pii.Masked, provider: Provider | None
+    ) -> TriageResult:
+        """The result before any attempt: "unavailable" until a valid suggestion arrives."""
+        name, model = (provider.name, provider.model) if provider else ("none", "none")
+        error_kind = "not_configured" if provider is None else None
+        return TriageResult(
+            request_id=request_id,
+            status="unavailable",
+            suggestion=None,
+            provider=name,
+            model=model,
+            prompt_version=PROMPT_VERSION,
+            attempts=0,
+            usage=Usage(),
+            latency_ms=0,
+            error_kind=error_kind,
+            emails_masked=masked.emails,
+            phones_masked=masked.phones,
+        )
+
     def _backoff(self, error: ProviderError, failures: int) -> float:
         wait = error.retry_after if error.retry_after is not None else 0.5 * 2 ** (failures - 1)
         return min(wait, 10.0)
@@ -138,20 +160,7 @@ class TriageService:
         request_id = uuid.uuid4().hex
         messages, masked = build_messages(title, description)
         provider = self.provider
-        result = TriageResult(
-            request_id=request_id,
-            status="unavailable",
-            suggestion=None,
-            provider=provider.name if provider else "none",
-            model=provider.model if provider else "none",
-            prompt_version=PROMPT_VERSION,
-            attempts=0,
-            usage=Usage(),
-            latency_ms=0,
-            error_kind="not_configured" if provider is None else None,
-            emails_masked=masked.emails,
-            phones_masked=masked.phones,
-        )
+        result = self._initial_result(request_id, masked, provider)
         if provider is None:
             self._log(result)
             return result
