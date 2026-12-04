@@ -47,8 +47,13 @@ function ui(port: number, apiPort: number) {
 
 export default defineConfig({
   testDir: './e2e',
-  reporter: [['list']],
-  use: { baseURL: 'http://localhost:5174', timezoneId: 'UTC', screenshot: 'only-on-failure' },
+  // Day 16: an HTML report and a JSON result file for every run; traces are kept for failed tests.
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: process.env.E2E_REPORT_DIR ?? 'playwright-report', open: 'never' }],
+    ['json', { outputFile: `${process.env.E2E_REPORT_DIR ?? 'playwright-report'}/results.json` }],
+  ],
+  use: { baseURL: 'http://localhost:5174', timezoneId: 'UTC', screenshot: 'only-on-failure', trace: 'retain-on-failure' },
   webServer: [
     {
       command:
@@ -82,5 +87,9 @@ export default defineConfig({
     ui(5176, 8022),
     aiApi(8021, 5175, { GROQ_API_KEY: 'e2e-unused-key', AI_BASE_URL: 'http://127.0.0.1:9', AI_MAX_RETRIES: '0' }),
     ui(5175, 8021),
+    // Day 16: ticket lifecycle flows (create, update, close) on their own API and database, so the
+    // tickets they create never change the counts that the SLA tests check on 8020.
+    aiApi(8023, 5177, {}),
+    ui(5177, 8023),
   ],
 })
