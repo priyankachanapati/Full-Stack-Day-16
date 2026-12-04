@@ -9,6 +9,7 @@ import type {
   TicketCreateInput,
   TicketFilters,
   TicketPage,
+  TicketUpdateInput,
   Token,
   User,
 } from '../types/ticket'
@@ -56,6 +57,10 @@ export function createTicket(input: TicketCreateInput, signal?: AbortSignal): Pr
 
 export function getTicket(id: number, signal?: AbortSignal): Promise<Ticket> {
   return request<Ticket>(ticketPath(id), { signal })
+}
+
+export function updateTicket(id: number, input: TicketUpdateInput, signal?: AbortSignal): Promise<Ticket> {
+  return request<Ticket>(ticketPath(id), { method: 'PATCH', body: input, signal })
 }
 
 export function updateTicketStatus(

@@ -63,6 +63,13 @@ export interface Token {
   expires_in: number
 }
 
+/** Day 16: fields a person can edit on an existing ticket (PATCH /tickets/{id}). */
+export interface TicketUpdateInput {
+  title?: string
+  description?: string
+  priority?: TicketPriority
+}
+
 export interface TicketCreateInput {
   title: string
   description: string
