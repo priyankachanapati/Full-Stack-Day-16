@@ -171,6 +171,12 @@ class TriageService:
         wait = error.retry_after if error.retry_after is not None else 0.5 * 2 ** (failures - 1)
         return min(wait, 10.0)
 
+    def _retry_delay(self, error: ProviderError, failures: int) -> float | None:
+        """Seconds to wait before the next attempt, or None when the error is final."""
+        if not error.retryable or failures > self.max_retries:
+            return None
+        return self._backoff(error, failures)
+
     def suggest(self, title: str, description: str) -> TriageResult:
         request_id = uuid.uuid4().hex
         messages, masked = build_messages(title, description)
@@ -208,9 +214,10 @@ class TriageService:
                         break
                     continue
                 transient_failures += 1
-                if not exc.retryable or transient_failures > self.max_retries:
+                delay = self._retry_delay(exc, transient_failures)
+                if delay is None:
                     break
-                self.sleep(self._backoff(exc, transient_failures))
+                self.sleep(delay)
         result.latency_ms = round((self.clock() - started) * 1000)
         self._log(result)
         return result
