@@ -152,6 +152,21 @@ class TriageService:
             phones_masked=masked.phones,
         )
 
+    @staticmethod
+    def _repair_messages(
+        messages: list[dict[str, str]], text: str, exc: ValueError
+    ) -> list[dict[str, str]]:
+        """Shows the model its invalid answer (cut to 2000 characters) and the reason."""
+        return [
+            *messages,
+            {"role": "assistant", "content": text[:2000]},
+            {
+                "role": "user",
+                "content": f"That answer {exc}. Answer again with JSON only, "
+                "matching the schema exactly.",
+            },
+        ]
+
     def _backoff(self, error: ProviderError, failures: int) -> float:
         wait = error.retry_after if error.retry_after is not None else 0.5 * 2 ** (failures - 1)
         return min(wait, 10.0)
@@ -167,7 +182,6 @@ class TriageService:
 
         started = self.clock()
         transient_failures = 0
-        repaired = False
         while True:
             result.attempts += 1
             try:
@@ -183,25 +197,15 @@ class TriageService:
                 result.invalid_outputs += 1
                 result.error_kind = "invalid_output"
                 result.raw_errors.append(str(exc)[:300])
-                if repaired:
+                if result.invalid_outputs > 1:  # one repair only, shared with provider failures
                     break
-                repaired = True
-                messages = [
-                    *messages,
-                    {"role": "assistant", "content": completion.text[:2000]},
-                    {
-                        "role": "user",
-                        "content": f"That answer {exc}. Answer again with JSON only, "
-                        "matching the schema exactly.",
-                    },
-                ]
+                messages = self._repair_messages(messages, completion.text, exc)
             except ProviderError as exc:
                 result.error_kind = exc.kind
                 if exc.kind == "invalid_output":  # the provider rejected the model's JSON
                     result.invalid_outputs += 1
-                    if repaired:
+                    if result.invalid_outputs > 1:
                         break
-                    repaired = True
                     continue
                 transient_failures += 1
                 if not exc.retryable or transient_failures > self.max_retries:
