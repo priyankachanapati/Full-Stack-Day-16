@@ -19,3 +19,6 @@
 **/.mcp-token
 **/inspector-demo/
 **/live-demo/
+# Day 16: Playwright HTML reports embed step values, including the throwaway e2e password; keep them local
+03-Evidence/10-e2e/run-*/html-report/*
+!03-Evidence/10-e2e/run-*/html-report/results.json
