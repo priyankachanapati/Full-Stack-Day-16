@@ -187,6 +187,16 @@ class TriageService:
             return result
 
         started = self.clock()
+        self._run_attempts(provider, messages, result)
+        result.latency_ms = round((self.clock() - started) * 1000)
+        self._log(result)
+        return result
+
+    def _run_attempts(
+        self, provider: Provider, messages: list[dict[str, str]], result: TriageResult
+    ) -> None:
+        """Calls the provider until a valid suggestion, or until the retry rules say stop.
+        Fills in `result`: status, suggestion, attempts, usage, model and error details."""
         transient_failures = 0
         while True:
             result.attempts += 1
@@ -218,9 +228,6 @@ class TriageService:
                 if delay is None:
                     break
                 self.sleep(delay)
-        result.latency_ms = round((self.clock() - started) * 1000)
-        self._log(result)
-        return result
 
     def _log(self, result: TriageResult) -> None:
         """Structured log line: identifiers, counts and timings only; never ticket text."""
