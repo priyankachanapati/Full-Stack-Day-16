@@ -1,0 +1,17 @@
+============================= test session starts ==============================
+collecting ... collected 11 items
+
+tests/test_llm_mocking.py::test_tests_run_without_a_key_so_no_real_provider_is_built PASSED [  9%]
+tests/test_llm_mocking.py::test_the_api_under_test_uses_the_fake_provider PASSED [ 18%]
+tests/test_llm_mocking.py::test_an_accidental_real_groq_call_is_blocked_before_it_leaves_the_machine PASSED [ 27%]
+tests/test_llm_mocking.py::test_successful_structured_output PASSED      [ 36%]
+tests/test_llm_mocking.py::test_invalid_json_is_repaired_once PASSED     [ 45%]
+tests/test_llm_mocking.py::test_output_rejected_by_the_provider_twice_falls_back_to_manual_triage PASSED [ 54%]
+tests/test_llm_mocking.py::test_timeouts_are_retried_with_backoff_then_fall_back PASSED [ 63%]
+tests/test_llm_mocking.py::test_rate_limit_honours_retry_after_then_succeeds PASSED [ 72%]
+tests/test_llm_mocking.py::test_provider_errors_give_manual_triage_without_details[response0-unavailable-3] PASSED [ 81%]
+tests/test_llm_mocking.py::test_provider_errors_give_manual_triage_without_details[response1-auth-1] PASSED [ 90%]
+tests/test_llm_mocking.py::test_provider_errors_give_manual_triage_without_details[response2-bad_request-1] PASSED [100%]
+
+============================== 11 passed in 0.91s ==============================
+[exit 0]

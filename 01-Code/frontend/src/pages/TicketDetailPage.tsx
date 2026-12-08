@@ -1,6 +1,7 @@
 import { useCallback, type RefObject } from 'react'
 import { CommentForm } from '../components/CommentForm'
 import { CommentList } from '../components/CommentList'
+import { EditTicketForm } from '../components/EditTicketForm'
 import { EmptyState } from '../components/EmptyState'
 import { ErrorState } from '../components/ErrorState'
 import { LoadingState } from '../components/LoadingState'
@@ -17,7 +18,7 @@ export interface TicketDetailPageProps {
 }
 
 export function TicketDetailPage({ ticketId, headingRef }: TicketDetailPageProps) {
-  const { ticket, comments, changeStatus, addComment } = useTicket(ticketId)
+  const { ticket, comments, changeStatus, editTicket, addComment } = useTicket(ticketId)
   const me = useRequest('me', getMe)
   const isAgent = me.data?.role === 'agent'
   const { reload: reloadTicket } = ticket
@@ -42,6 +43,7 @@ export function TicketDetailPage({ ticketId, headingRef }: TicketDetailPageProps
         <>
           <TicketDetail ticket={data} />
           <StatusChange ticket={data} onChange={changeStatus} />
+          <EditTicketForm key={data.id} ticket={data} onSave={editTicket} />
           {isAgent && <TriagePanel ticket={data} onSaved={afterTriage} />}
           <section aria-labelledby="comments-heading" className="panel">
             <h2 id="comments-heading">Comments</h2>

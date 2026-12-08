@@ -1,0 +1,22 @@
+Name                                 Stmts   Miss Branch BrPart  Cover
+src/ticket_api/agent/__init__.py         0      0      0      0   100%
+src/ticket_api/agent/approvals.py       43      2     12      1    95%
+src/ticket_api/agent/audit.py           34      1     14      1    96%
+src/ticket_api/agent/executor.py        19      0      2      0   100%
+src/ticket_api/agent/mcp_server.py      81      3     10      3    93%
+src/ticket_api/agent/runner.py         152     14     28      4    89%
+src/ticket_api/agent/tools.py          143      0     24      0   100%
+src/ticket_api/ai/__init__.py            0      0      0      0   100%
+src/ticket_api/ai/chat.py               47      1      8      0    98%
+src/ticket_api/ai/logs.py               16      0      4      0   100%
+src/ticket_api/ai/pii.py                22      0      2      0   100%
+src/ticket_api/ai/provider.py           99      5     26      2    94%
+src/ticket_api/ai/records.py            45      0     14      0   100%
+src/ticket_api/ai/settings.py           19      0      0      0   100%
+src/ticket_api/ai/triage.py            124      0     12      0   100%
+src/ticket_api/main.py                 233      3     34      1    99%
+src/ticket_api/security.py              64      0     14      0   100%
+src/ticket_api/sla.py                   34      0     10      0   100%
+TOTAL                                 1586     36    230     14    97%
+453 passed in 57.45s
+[exit 0]

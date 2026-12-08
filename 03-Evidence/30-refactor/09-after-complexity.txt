@@ -1,0 +1,53 @@
+$ uvx radon cc -s -a src/ticket_api/ai/triage.py src/ticket_api/ai/records.py
+src/ticket_api/ai/triage.py
+    M 195:4 TriageService._run_attempts - B (9)
+    F 103:0 parse - B (6)
+    C 70:0 TriageResult - A (3)
+    C 118:0 TriageService - A (3)
+    M 134:4 TriageService._initial_result - A (3)
+    M 174:4 TriageService._retry_delay - A (3)
+    M 87:4 TriageResult.reply_sha256 - A (2)
+    M 170:4 TriageService._backoff - A (2)
+    M 180:4 TriageService.suggest - A (2)
+    F 91:0 reply_hash - A (1)
+    F 95:0 build_messages - A (1)
+    C 38:0 TriageSuggestion - A (1)
+    M 119:4 TriageService.__init__ - A (1)
+    M 156:4 TriageService._repair_messages - A (1)
+    M 232:4 TriageService._log - A (1)
+src/ticket_api/ai/records.py
+    F 82:0 apply_decision - B (8)
+    F 65:0 classify - B (7)
+    F 16:0 record_suggestion - A (4)
+    F 46:0 to_schema - A (2)
+    F 134:0 models_uuid - A (1)
+
+20 blocks (classes, functions, methods) analyzed.
+Average complexity: A (3.05)
+
+$ uvx radon mi -s src/ticket_api/ai/triage.py
+src/ticket_api/ai/triage.py - A (45.11)
+
+$ uvx radon raw src/ticket_api/ai/triage.py
+src/ticket_api/ai/triage.py
+    LOC: 253
+    LLOC: 158
+    SLOC: 203
+    Comments: 4
+    Single comments: 7
+    Multi: 11
+    Blank: 32
+
+Function lengths (lines, from ast):
+  reply_hash: 2 lines (line 91)
+  build_messages: 6 lines (line 95)
+  parse: 13 lines (line 103)
+  reply_sha256: 2 lines (line 87)
+  __init__: 13 lines (line 119)
+  _initial_result: 20 lines (line 134)
+  _repair_messages: 13 lines (line 156)
+  _backoff: 3 lines (line 170)
+  _retry_delay: 5 lines (line 174)
+  suggest: 14 lines (line 180)
+  _run_attempts: 36 lines (line 195)
+  _log: 22 lines (line 232)

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="640" viewBox="0 0 1100 640" font-family="Helvetica, Arial, sans-serif">
+  <rect width="1100" height="640" fill="#fff"/>
+  <text x="550" y="38" text-anchor="middle" font-size="24" font-weight="bold" fill="#1b1f24">Test pyramid of the ticket application (Day 16, counts from the real suites)</text>
+  <polygon points="550,80 640,200 460,200" fill="#fdecec" stroke="#a4161a" stroke-width="2"/>
+  <text x="550" y="160" text-anchor="middle" font-size="17" font-weight="bold">E2E</text>
+  <text x="550" y="182" text-anchor="middle" font-size="15">14</text>
+  <polygon points="460,200 640,200 760,370 340,370" fill="#fff6e5" stroke="#c9a25e" stroke-width="2"/>
+  <text x="550" y="270" text-anchor="middle" font-size="17" font-weight="bold">Integration</text>
+  <text x="550" y="295" text-anchor="middle" font-size="15">340 backend (TestClient, test DB,</text>
+  <text x="550" y="317" text-anchor="middle" font-size="15">MCP subprocess, scripted model HTTP)</text>
+  <polygon points="340,370 760,370 900,560 200,560" fill="#eef4fb" stroke="#0b5cad" stroke-width="2"/>
+  <text x="550" y="430" text-anchor="middle" font-size="17" font-weight="bold">Unit and component</text>
+  <text x="550" y="456" text-anchor="middle" font-size="15">113 backend unit (triage, golden, provider, PII, SLA, executor)</text>
+  <text x="550" y="478" text-anchor="middle" font-size="15">91 React component tests (fetch mocked)</text>
+  <text x="550" y="500" text-anchor="middle" font-size="15">29 activity tests (fake clients)</text>
+  <g font-size="14" fill="#333">
+    <text x="660" y="120">Playwright, real browser, real API + DB,</text>
+    <text x="660" y="140">stub model; 3 runs × 14/14; ~24 s per run</text>
+    <text x="770" y="260">FastAPI routes, auth matrix</text>
+    <text x="770" y="280">(76 cases), persisted state</text>
+    <text x="40" y="600">More tests at the bottom: fast (whole backend suite ~55 s), precise failure location, no network.</text>
+    <text x="40" y="622">Fewer at the top: slow, broad, cover the critical user workflows (create, update, close, triage, assistant).</text>
+  </g>
+  <line x1="1060" y1="560" x2="1060" y2="95" stroke="#333" stroke-width="2" marker-end="url(#a)"/>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <text x="1080" y="330" font-size="14" fill="#333" transform="rotate(-90 1080 330)">slower, broader, fewer</text>
+</svg>

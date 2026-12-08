@@ -130,35 +130,74 @@ class TriageService:
             clock,
         )
 
+    @staticmethod
+    def _initial_result(
+        request_id: str, masked: pii.Masked, provider: Provider | None
+    ) -> TriageResult:
+        """The result before any attempt: "unavailable" until a valid suggestion arrives."""
+        name, model = (provider.name, provider.model) if provider else ("none", "none")
+        error_kind = "not_configured" if provider is None else None
+        return TriageResult(
+            request_id=request_id,
+            status="unavailable",
+            suggestion=None,
+            provider=name,
+            model=model,
+            prompt_version=PROMPT_VERSION,
+            attempts=0,
+            usage=Usage(),
+            latency_ms=0,
+            error_kind=error_kind,
+            emails_masked=masked.emails,
+            phones_masked=masked.phones,
+        )
+
+    @staticmethod
+    def _repair_messages(
+        messages: list[dict[str, str]], text: str, exc: ValueError
+    ) -> list[dict[str, str]]:
+        """Shows the model its invalid answer (cut to 2000 characters) and the reason."""
+        return [
+            *messages,
+            {"role": "assistant", "content": text[:2000]},
+            {
+                "role": "user",
+                "content": f"That answer {exc}. Answer again with JSON only, "
+                "matching the schema exactly.",
+            },
+        ]
+
     def _backoff(self, error: ProviderError, failures: int) -> float:
         wait = error.retry_after if error.retry_after is not None else 0.5 * 2 ** (failures - 1)
         return min(wait, 10.0)
+
+    def _retry_delay(self, error: ProviderError, failures: int) -> float | None:
+        """Seconds to wait before the next attempt, or None when the error is final."""
+        if not error.retryable or failures > self.max_retries:
+            return None
+        return self._backoff(error, failures)
 
     def suggest(self, title: str, description: str) -> TriageResult:
         request_id = uuid.uuid4().hex
         messages, masked = build_messages(title, description)
         provider = self.provider
-        result = TriageResult(
-            request_id=request_id,
-            status="unavailable",
-            suggestion=None,
-            provider=provider.name if provider else "none",
-            model=provider.model if provider else "none",
-            prompt_version=PROMPT_VERSION,
-            attempts=0,
-            usage=Usage(),
-            latency_ms=0,
-            error_kind="not_configured" if provider is None else None,
-            emails_masked=masked.emails,
-            phones_masked=masked.phones,
-        )
+        result = self._initial_result(request_id, masked, provider)
         if provider is None:
             self._log(result)
             return result
 
         started = self.clock()
+        self._run_attempts(provider, messages, result)
+        result.latency_ms = round((self.clock() - started) * 1000)
+        self._log(result)
+        return result
+
+    def _run_attempts(
+        self, provider: Provider, messages: list[dict[str, str]], result: TriageResult
+    ) -> None:
+        """Calls the provider until a valid suggestion, or until the retry rules say stop.
+        Fills in `result`: status, suggestion, attempts, usage, model and error details."""
         transient_failures = 0
-        repaired = False
         while True:
             result.attempts += 1
             try:
@@ -174,33 +213,21 @@ class TriageService:
                 result.invalid_outputs += 1
                 result.error_kind = "invalid_output"
                 result.raw_errors.append(str(exc)[:300])
-                if repaired:
+                if result.invalid_outputs > 1:  # one repair only, shared with provider failures
                     break
-                repaired = True
-                messages = [
-                    *messages,
-                    {"role": "assistant", "content": completion.text[:2000]},
-                    {
-                        "role": "user",
-                        "content": f"That answer {exc}. Answer again with JSON only, "
-                        "matching the schema exactly.",
-                    },
-                ]
+                messages = self._repair_messages(messages, completion.text, exc)
             except ProviderError as exc:
                 result.error_kind = exc.kind
                 if exc.kind == "invalid_output":  # the provider rejected the model's JSON
                     result.invalid_outputs += 1
-                    if repaired:
+                    if result.invalid_outputs > 1:
                         break
-                    repaired = True
                     continue
                 transient_failures += 1
-                if not exc.retryable or transient_failures > self.max_retries:
+                delay = self._retry_delay(exc, transient_failures)
+                if delay is None:
                     break
-                self.sleep(self._backoff(exc, transient_failures))
-        result.latency_ms = round((self.clock() - started) * 1000)
-        self._log(result)
-        return result
+                self.sleep(delay)
 
     def _log(self, result: TriageResult) -> None:
         """Structured log line: identifiers, counts and timings only; never ticket text."""

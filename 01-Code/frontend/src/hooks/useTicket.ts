@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
-import { createComment, getTicket, listComments, updateTicketStatus } from '../services/ticketService'
-import type { TicketStatus } from '../types/ticket'
+import { createComment, getTicket, listComments, updateTicket, updateTicketStatus } from '../services/ticketService'
+import type { TicketStatus, TicketUpdateInput } from '../types/ticket'
 import { REFRESH_MS, useInterval } from './useInterval'
 import { useRequest } from './useRequest'
 
@@ -25,6 +25,17 @@ export function useTicket(id: number) {
     [id, reloadTicket],
   )
 
+  const editTicket = useCallback(
+    async (input: TicketUpdateInput) => {
+      try {
+        await updateTicket(id, input)
+      } finally {
+        reloadTicket()
+      }
+    },
+    [id, reloadTicket],
+  )
+
   const addComment = useCallback(
     async (body: string) => {
       await createComment(id, { body })
@@ -33,5 +44,5 @@ export function useTicket(id: number) {
     [id, reloadComments],
   )
 
-  return { ticket, comments, changeStatus, addComment }
+  return { ticket, comments, changeStatus, editTicket, addComment }
 }

@@ -1,0 +1,14 @@
+BEFORE: commit 9ec8866
+    M 137:4 TriageService.suggest - C (14)
+    F 103:0 parse - B (6)
+
+AFTER: working tree
+    M 195:4 TriageService._run_attempts - B (9)
+    F 103:0 parse - B (6)
+    M 134:4 TriageService._initial_result - A (3)
+    M 174:4 TriageService._retry_delay - A (3)
+    M 180:4 TriageService.suggest - A (2)
+    M 156:4 TriageService._repair_messages - A (1)
+
+99 passed in 4.78s
+[exit 0]
